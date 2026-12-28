@@ -1653,6 +1653,21 @@ fn test_strings_with_value(#[case] options: &[&str]) {
         .stdout_only("0000007 abcd\n");
 }
 
+// Unlike `--strings`, the short flag has no default length.
+#[rstest::rstest]
+#[case(&["-S"])]
+#[case(&["-vS"])]
+#[case(&["-S", "-v"])]
+fn test_strings_short_flag_requires_value(#[case] options: &[&str]) {
+    let (at, mut ucmd) = at_and_ucmd!();
+    at.write_bytes("input", b"ab\0abc\0abcd\0");
+    ucmd.arg("input")
+        .args(options)
+        .fails_with_code(1)
+        .no_stdout()
+        .stderr_contains("a value is required for '--strings <BYTES>'");
+}
+
 #[test]
 fn test_od_strings_option() {
     // Test -S option: output strings of at least N graphic chars
